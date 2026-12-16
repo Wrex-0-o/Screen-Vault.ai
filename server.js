@@ -1,8 +1,11 @@
 import "dotenv/config";
 import express from "express";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
 import { FEATURED, WHEEL_COUNT } from "./data/featured.js";
 const WHEEL = FEATURED.slice(0, WHEEL_COUNT);
 
+const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
 const PORT = process.env.PORT || 3000;
 const API_KEY = process.env.API_KEY;
@@ -10,12 +13,14 @@ const OMDB_URL = process.env.OMDB_URL || "https://www.omdbapi.com/";
 const IMDB_ID = /\b(tt\d{7,9})\b/i;
 
 app.set("view engine", "ejs");
+app.set("views", path.join(ROOT, "views"));
 app.use(express.urlencoded({ extended: true }));
 // Long caching only in production; locally the browser re-checks files on every load.
 const isProd = process.env.NODE_ENV === "production";
-app.use(express.static("public", { maxAge: isProd ? "1h" : 0 }));
+app.use(express.static(path.join(ROOT, "public"), { maxAge: isProd ? "1h" : 0 }));
 // Added to CSS/JS URLs so a restart or new deploy always makes browsers fetch fresh files.
-app.locals.v = Date.now().toString(36);
+// On Vercel, use the commit id so every server instance agrees on the same version.
+app.locals.v = (process.env.VERCEL_GIT_COMMIT_SHA || "").slice(0, 7) || Date.now().toString(36);
 
 app.locals.links = {
   api: "https://www.omdbapi.com/",
@@ -131,4 +136,9 @@ function normalize(d) {
   };
 }
 
-app.listen(PORT, () => console.log(`Screen Vault listening on http://localhost:${PORT}`));
+// Vercel runs the exported app itself; everywhere else (local, Render) start a normal server.
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => console.log(`Screen Vault listening on http://localhost:${PORT}`));
+}
+
+export default app;
