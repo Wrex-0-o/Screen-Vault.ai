@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= typeof title !== "undefined" ? title + " · Screen Vault" : "Screen Vault · Find your next favorite film" %></title>
+  <meta name="description" content="Search any movie by title or IMDb ID and get ratings, cast, plot and awards in seconds." />
+  <script>
+    // Apply the saved (or system) theme before anything paints, so there's no flash.
+    (function () {
+      var t;
+      try { t = localStorage.getItem("theme"); } catch (e) {}
+      if (t !== "light" && t !== "dark") t = matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+      document.documentElement.dataset.theme = t;
+      // Arriving from "Surprise me": open with the ring transition closing down
+      try {
+        if (sessionStorage.getItem("sv-iris")) {
+          sessionStorage.removeItem("sv-iris");
+          document.documentElement.classList.add("sv-arriving");
+          setTimeout(function () { document.documentElement.classList.remove("sv-arriving"); }, 1200);
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    // Theme colors come from CSS variables in app.css. The second value is a dark-theme
+    // fallback, so text stays readable even if app.css hasn't loaded.
+    const themed = (v, fallback) => `rgb(var(${v}, ${fallback}) / <alpha-value>)`;
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ink: themed("--bg", "28 25 23"),
+            fg: themed("--fg", "255 255 255"),
+            mist: themed("--mist", "168 162 158"),
+            surface: themed("--surface", "41 37 36"),
+            accent: { DEFAULT: themed("--accent", "242 184 75"), text: themed("--accent-text", "255 216 138") },
+            btn: { DEFAULT: themed("--btn", "242 184 75"), hover: themed("--btn-hover", "255 216 138"), on: themed("--btn-on", "28 25 23") },
+          },
+          fontFamily: {
+            display: ['"Bebas Neue"', "Impact", "sans-serif"],
+            sans: ["Manrope", "system-ui", "sans-serif"],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="stylesheet" href="/css/app.css?v=<%= v %>" />
+</head>
+<body class="min-h-screen bg-ink font-sans text-fg antialiased">

@@ -1,0 +1,24 @@
+<%
+  const big = typeof compact === "undefined" || !compact;
+  const m = typeof mode !== "undefined" && mode === "id" ? "id" : "title";
+  const val = typeof q !== "undefined" ? q : "";
+%>
+<form action="/search" method="GET" role="search" data-search
+      class="search-shell <%= big ? 'p-1.5' : 'p-1' %> flex w-full items-center gap-1.5 rounded-full">
+  <input type="hidden" name="mode" value="<%= m %>" data-mode-input />
+  <div class="relative flex shrink-0 rounded-full bg-fg/5 p-1 text-[13px] font-semibold" role="radiogroup" aria-label="Search by">
+    <span class="mode-pill" data-pill aria-hidden="true"></span>
+    <button type="button" role="radio" data-mode="title" aria-checked="<%= m === 'title' %>" class="mode-btn <%= big ? 'px-3 py-1.5 sm:px-3.5' : 'px-3 py-1.5' %>">Title</button>
+    <button type="button" role="radio" data-mode="id" aria-checked="<%= m === 'id' %>" class="mode-btn <%= big ? 'px-3 py-1.5 sm:px-3.5' : 'px-3 py-1.5' %>">IMDb&nbsp;ID</button>
+  </div>
+  <label class="sr-only" for="q-<%= big ? 'hero' : 'top' %>">Search</label>
+  <input id="q-<%= big ? 'hero' : 'top' %>" name="q" value="<%= val %>" autocomplete="off" spellcheck="false" required
+         placeholder="<%= m === 'id' ? 'tt0111161 or IMDb link' : 'Movie title…' %>"
+         data-placeholder-title="Movie title…" data-placeholder-id="tt0111161 or IMDb link"
+         class="min-w-0 flex-1 bg-transparent px-2 <%= big ? 'text-[15px] sm:text-base' : 'text-[15px]' %> font-medium text-fg placeholder:text-mist/70 focus:outline-none" />
+  <button type="submit" aria-label="Search"
+          class="search-go grid shrink-0 place-items-center rounded-full bg-btn text-btn-on <%= big ? 'h-10 w-10 sm:w-auto sm:px-5' : 'h-9 w-9' %>">
+    <svg viewBox="0 0 24 24" class="h-5 w-5 <%= big ? 'sm:hidden' : '' %>" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+    <% if (big) { %><span class="hidden text-[14px] font-bold sm:inline">Search</span><% } %>
+  </button>
+</form>

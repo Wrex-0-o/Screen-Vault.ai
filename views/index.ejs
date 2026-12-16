@@ -1,0 +1,52 @@
+<%- include("partials/head") %>
+<%- include("partials/header") %>
+
+<main class="relative isolate flex min-h-[calc(100svh-52px)] flex-col">
+  <!-- 3D poster wheel: scroll, drag, or use arrow keys to spin; click a poster to open it -->
+  <div data-section="wheel" class="wheel-stage" data-wheel aria-label="Spinning wheel of Best Picture winners">
+    <%- include("partials/ambient") %>
+    <div class="hero-veil" aria-hidden="true"></div>
+    <%
+      // Each poster is a curved panel made of vertical strips that follow the ring.
+      // Back strips show the poster the right way round when the panel faces away.
+      const SLICES = 6;
+    %>
+    <div class="wheel-ring" data-ring style="--S: <%= SLICES %>">
+      <% featured.forEach((f, idx) => { %>
+        <a href="/search?q=<%= f.id %>&mode=id" class="wheel-card" data-card data-id="<%= f.id %>"
+           style="--i: <%= idx %>; --hue: <%= (idx * 47) % 360 %>" draggable="false"
+           aria-label="<%= f.title %> (<%= f.year %>)" tabindex="-1">
+          <% for (let k = 0; k < SLICES; k++) { %>
+            <span class="slice<%= k === 0 ? ' edge-l' : '' %><%= k === SLICES - 1 ? ' edge-r' : '' %>" style="--k: <%= k %>; --j: <%= k %>"></span>
+          <% } %>
+          <% for (let k = 0; k < SLICES; k++) { %>
+            <span class="slice slice-back<%= k === 0 ? ' edge-r' : '' %><%= k === SLICES - 1 ? ' edge-l' : '' %>" style="--k: <%= k %>; --j: <%= SLICES - 1 - k %>"></span>
+          <% } %>
+          <span class="wheel-label">
+            <span class="font-display text-[1.7em] leading-[0.95] tracking-wide"><%= f.title %></span>
+            <span class="mt-1.5 text-[0.8em] font-semibold text-white/60"><%= f.year %></span>
+          </span>
+        </a>
+      <% }) %>
+    </div>
+  </div>
+
+  <!-- Centered in the space above the footer -->
+  <section data-section="hero"
+           class="pointer-events-none relative z-10 mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-5 text-center">
+    <div data-hero-content class="flex w-full flex-col items-center">
+      <p class="hero-eyebrow mb-3 inline-flex items-center gap-2 rounded-full border border-fg/10 bg-fg/5 px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-accent-text backdrop-blur">
+        <svg viewBox="0 0 24 24" class="h-3 w-3" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" /></svg>
+        Every film, one search away
+      </p>
+      <h1 class="hero-title font-display text-[46px] leading-[0.9] tracking-[0.01em] sm:text-[64px] lg:text-[72px]">
+        Find your next<br /><span class="text-accent">favorite film</span>
+      </h1>
+      <div class="hero-search pointer-events-auto mt-7 w-full max-w-[520px]">
+        <%- include("partials/searchbar") %>
+      </div>
+    </div>
+  </section>
+</main>
+<script src="/js/wheel.js?v=<%= v %>" defer></script>
+<%- include("partials/footer") %>

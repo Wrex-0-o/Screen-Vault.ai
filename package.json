@@ -1,0 +1,23 @@
+{
+  "name": "screen-vault",
+  "version": "2.0.0",
+  "description": "Search any movie by title or IMDb ID, with a 3D wheel of Best Picture winners. Express + EJS + OMDb.",
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "screenshot": "node scripts/screenshot.mjs"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "ejs": "^3.1.10",
+    "express": "^5.1.0"
+  },
+  "devDependencies": {
+    "puppeteer": "^26.2.0"
+  }
+}
